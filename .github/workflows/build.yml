@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extrair projeto do zip
+        run: |
+          ZIP=$(ls *.zip | head -n 1)
+          mkdir -p projeto
+          unzip -q -o "$ZIP" -d projeto
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -14,8 +19,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 7.6.4
-      - run: gradle build --no-daemon
+      - name: Compilar
+        run: gradle build --no-daemon
+        working-directory: projeto
       - uses: actions/upload-artifact@v4
         with:
           name: bleachmod-jar
-          path: build/libs/*.jar
+          path: projeto/build/libs/*.jar
